@@ -1555,9 +1555,10 @@ $features-2col: 2 * $feature-col-min + $feature-grid-gap + 2 * $features-pad-x; 
   margin: 0 0 1rem 0;
 }
 
+/* Codes are 19 characters (XXXX-XXXX-XXXX-XXXX): one per cell, never wrapped */
 .recovery-codes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
@@ -1565,10 +1566,52 @@ $features-2col: 2 * $feature-col-min + $feature-grid-gap + 2 * $features-pad-x; 
 .recovery-code {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-align: center;
+  user-select: all;
   background: var(--bg-tertiary);
   padding: 0.375rem 0.75rem;
   border-radius: 4px;
   border: 1px solid var(--border-color);
+}
+
+/* Lock form details */
+.license-form .license-form-row + label {
+  margin-top: 1rem;
+}
+
+.license-section .license-form-hint {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  margin: 0.5rem 0 0 0;
+}
+
+.license-form-error {
+  margin: 1rem 0 0 0;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--brand-link);
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Headings focused by script to move the reader to a new view */
+.license-section [tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* Purchase Form */
