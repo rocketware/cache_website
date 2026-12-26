@@ -1,0 +1,792 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>Manage License - Cache</title><meta content="Your Cache license dashboard — repository slots, downloads, and subscription." name=description><meta content=Cache property=og:title><meta content="Private notes & tasks, synced via Git. Privacy-first — no account, no tracking, your data stays yours." property=og:description><meta content=website property=og:type><meta content=https://www.cachenotes.app/license/manage/ property=og:url><meta content=https://www.cachenotes.app/images/card.jpg property=og:image><meta content=Cache property=og:site_name><meta content=summary_large_image name=twitter:card><meta content=https://www.cachenotes.app/images/card.jpg name=twitter:image><link href=/images/icon.webp rel=icon type=image/webp><link title="Cache Changelog" href=/releases/atom.xml rel=alternate type=application/atom+xml><link href=/style.css rel=stylesheet><script>(function() {
+      const theme = localStorage.getItem('theme') ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();</script><script>(function() {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('edition') === 'appstore') {
+        document.cookie = 'cache_edition=appstore; max-age=600; path=/; SameSite=Lax; Secure';
+      }
+      window.isAppStoreEdition = document.cookie.split('; ').some(function(c) {
+        return c === 'cache_edition=appstore';
+      });
+    })();</script><body><svg style=display:none xmlns=http://www.w3.org/2000/svg><symbol viewbox="0 0 32 32" id=light><rect height=5 width=2 x=15 y=2 /><rect transform="translate(1.5191 19.3744) rotate(-45)" height=1.9998 width=4.958 x=21.6675 y=6.8536 /><rect height=2 width=5 x=25 y=15 /><rect transform="translate(-10.0018 24.1465) rotate(-45)" height=4.958 width=1.9998 x=23.1466 y=21.6675 /><rect height=5 width=2 x=15 y=25 /><rect transform="translate(-14.7739 12.6256) rotate(-45)" height=1.9998 width=4.958 x=5.3745 y=23.1466 /><rect height=2 width=5 x=2 y=15 /><rect transform="translate(-3.253 7.8535) rotate(-45)" height=4.958 width=1.9998 x=6.8536 y=5.3745 /><path d=M16,12a4,4,0,1,1-4,4,4.0045,4.0045,0,0,1,4-4m0-2a6,6,0,1,0,6,6,6,6,0,0,0-6-6Z /></symbol><symbol viewbox="0 0 32 32" id=asleep><path d=M13.5025,5.4136A15.0755,15.0755,0,0,0,25.096,23.6082a11.1134,11.1134,0,0,1-7.9749,3.3893c-.1385,0-.2782.0051-.4178,0A11.0944,11.0944,0,0,1,13.5025,5.4136M14.98,3a1.0024,1.0024,0,0,0-.1746.0156A13.0959,13.0959,0,0,0,16.63,28.9973c.1641.006.3282,0,.4909,0a13.0724,13.0724,0,0,0,10.702-5.5556,1.0094,1.0094,0,0,0-.7833-1.5644A13.08,13.08,0,0,1,15.8892,4.38,1.0149,1.0149,0,0,0,14.98,3Z /></symbol></svg><header class=header><div class=header-container><a class=header-brand href=/> <img alt="Cache logo" class=header-logo src=/images/icon.svg> <span class=header-title>Cache</span> <span class="badge badge-alpha">ALPHA</span> </a><nav class=header-nav><a class=header-link href=/download/>Download</a><a class=header-link href=/pricing/>Pricing</a><a class=header-link href=/docs/>Docs</a></nav><div class=header-actions><button aria-label="Toggle theme" class=theme-toggle onclick=toggleTheme()><span class="theme-icon theme-icon-light"> <svg aria-hidden=true focusable=false><use href=#light /></svg></span> <span class="theme-icon theme-icon-dark"> <svg aria-hidden=true focusable=false><use href=#asleep /></svg></span></button></div></div></header><main><section class=license-section><div class=license-container><h1 class=license-title id=page-title tabindex=-1>Manage License</h1><div class=license-loading id=loading-state><span id=loading-message>Loading license...</span><div id=loading-license-id style=margin-top:.25em;display:none><code id=loading-license-id-value style=user-select:all;cursor:text;color:var(--text-primary);font-size:1rem></code></div><div class=license-tip id=loading-tip style=margin-top:1.5em;display:none>Make a note of your License ID — it's the only way to find and restore your license.</div></div><div class=license-error id=error-state style=display:none></div><div id=password-gate style=display:none><div class=license-entry-card><p>This license is password-protected. Enter your password or a recovery code to continue.<form class=license-form onsubmit=submitPassword(event)><input autocomplete=username class=license-username hidden name=username><label for=password-input>Password or recovery code</label><div class=license-form-row><input aria-describedby=password-hint autocomplete=current-password id=password-input maxlength=256 minlength=8 required type=password><button class="btn btn-primary">Unlock</button></div></form><p class=license-form-hint id=password-hint>Recovery codes work once — entering one takes you straight to setting a new password.<div class="license-error license-form-error" id=password-error role=alert style=display:none></div></div></div><div id=dashboard style=display:none><div class=license-tip id=license-tip-dashboard style=display:none></div><div class=license-sandbox id=sandbox-banner style=display:none>Sandbox license — test mode, not valid for production use.</div><div id=security-slot-top></div><div class=license-details><div class=detail-row><span class=detail-label>License ID</span><span class=detail-value> <code id=detail-id></code> <button aria-label="Copy License ID" onclick="copyText('detail-id')" class=btn-icon title=Copy>⎘</button> </span></div><div class=detail-row><span class=detail-label>Type</span><span class=detail-value id=detail-tier></span></div><div class=detail-row><span class=detail-label>Status</span><span class=detail-value id=detail-status></span></div><div class=detail-row><span class=detail-label>Created</span><span class=detail-value id=detail-created></span></div><div class=detail-row><span class=detail-label>Expires</span><span class=detail-value id=detail-expires></span></div><div class=detail-row><span class=detail-label>Auto-renew</span><span class=detail-value id=detail-autorenew></span></div><div class=detail-row id=detail-covers-row><span class=detail-label>Covers</span><span class=detail-value id=detail-covers></span></div></div><div class=license-tip id=license-tip-returning style=color:var(--text-tertiary);display:none></div><div class=license-slots><h2>Repository Slots</h2><div id=repo-slots></div></div><div class=license-toml><h2>License File</h2><p>Place <code>cache_license.toml</code> in your repository root. Cache will detect it automatically.<div class=toml-actions><button class="btn btn-primary" onclick=downloadToml()>Download cache_license.toml</button><button class="btn btn-secondary" onclick=copyToml()>Copy to clipboard</button></div></div><div class=license-founder id=founder-section style=display:none><h2>Founder</h2><div id=founder-display style=display:none><p>Thank you, <strong id=founder-name></strong>!</div><div id=founder-form-container style=display:none><p>As a founder, you can set a display name that appears on the acknowledgements page on the website and in the app. This is permanent and cannot be changed.<p class=founder-name-hint>This is a thank-you to you as a person — not advertising space. Please use your name or alias, not a brand name or URL.<form class=license-form onsubmit=setFounderName(event)><div class=license-form-row><input aria-label="Founder display name" placeholder="Display name" id=founder-name-input maxlength=32 required><button class="btn btn-primary">Set Name</button></div><div class="license-error license-form-error" id=founder-name-error role=alert style=display:none></div></form></div></div><div id=security-slot-bottom><div id=security-panel><div id=recovery-section style=display:none><div class=license-secure><h2 id=recovery-title tabindex=-1>Recovery Codes</h2><p id=recovery-intro><p>Each code works once, in place of your password: use one if you forget your password, then set a new password. Type codes in any case, with or without dashes. Changing your password replaces all codes.<div class=recovery-codes id=recovery-codes></div><div class=toml-actions><button class="btn btn-secondary" onclick=copyRecoveryCodes()>Copy codes</button></div></div></div><div class=license-secure id=lock-section style=display:none><h2>Secure Your License</h2><p>Set a password to protect your business license. This prevents unauthorized modifications.<form class=license-form onsubmit=lockLicense(event)><input autocomplete=username class=license-username hidden name=username><label for=lock-password>Choose a password</label><div class=license-form-row><input aria-describedby=lock-password-hint autocomplete=new-password id=lock-password maxlength=256 minlength=8 required type=password><button class="btn btn-primary">Set Password</button></div><p class=license-form-hint id=lock-password-hint>8–256 characters.</form><div class="license-error license-form-error" id=lock-error role=alert style=display:none></div></div><div class=license-secure id=change-password-section style=display:none><h2 id=change-password-title tabindex=-1>Change Password</h2><p id=change-password-intro><p id=change-password-escape style=display:none>Not a recovery code? <button class=btn-link onclick=useEnteredCredentialAsPassword() type=button>Use it as my password</button></p><button class="btn btn-secondary" id=change-password-toggle onclick=openChangePassword() type=button>Change password</button><form class=license-form id=change-password-form onsubmit=changePassword(event) style=display:none><input autocomplete=username class=license-username hidden name=username><label for=current-credential>Current password or recovery code</label><div class=license-form-row><input autocomplete=current-password id=current-credential maxlength=256 minlength=8 required type=password></div><label for=new-password>New password</label><div class=license-form-row><input aria-describedby=new-password-hint autocomplete=new-password id=new-password maxlength=256 minlength=8 required type=password><button class="btn btn-primary">Change Password</button></div><p class=license-form-hint id=new-password-hint>8–256 characters. All existing recovery codes stop working and you get new ones.</form><div class="license-error license-form-error" id=change-password-error role=alert style=display:none></div></div></div></div></div></div></section><script>const API_BASE = 'https://api.cachenotes.app';
+  const NETWORK_ERROR = 'Could not reach the license server. Check your connection and try again.';
+  const GATE_INVALID = 'Incorrect password or recovery code (codes work once). Enter your password or an unused recovery code.';
+
+  let licenseData = null;
+  let isNewPurchase = false;
+  let queryRepoHash = null;
+
+  // Lock credentials live in memory only, for this page view: never in
+  // storage, the URL or logs.
+  //   licensePassword — the password sent with each change.
+  //   newPasswordReason — why a new password is required before any change:
+  //     null, 'entered' (a recovery code was typed at the gate, not yet spent)
+  //     or 'consumed' (a recovery code authorised an action and is now spent).
+  //   enteredRecoveryCode — the code typed at the gate, prefilled as the
+  //     current credential when changing the password.
+  let licensePassword = null;
+  let newPasswordReason = null;
+  let enteredRecoveryCode = null;
+  let changeFormOpen = false;
+
+  // Entry detection
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id');
+    const licenseId = params.get('license_id');
+    queryRepoHash = params.get('repo_hash');
+
+    if (sessionId) {
+      pollCheckoutComplete(sessionId);
+    } else if (licenseId) {
+      loadLicense(licenseId);
+    } else {
+      const savedId = localStorage.getItem('cache_license_id');
+      if (savedId) {
+        loadLicense(savedId);
+      } else {
+        window.location.href = '/license/';
+      }
+    }
+  })();
+
+  // -- Lock helpers ----------------------------------------------------------
+
+  // Crockford base32, as issued by the license server (no I, L, O or U).
+  const RECOVERY_CODE = /^[0-9A-HJKMNP-TV-Z]{16}$/;
+  const LEGACY_RECOVERY_CODE = /^[0-9a-f]{8}$/i;
+
+  // 'current' (XXXX-XXXX-XXXX-XXXX, any case, dashes/spaces optional),
+  // 'legacy' (8 hex characters) or null. Mirrors the server's normalisation,
+  // which also folds O→0 and I/L→1.
+  function recoveryCodeKind(input) {
+    const trimmed = input.trim();
+    if (LEGACY_RECOVERY_CODE.test(trimmed)) return 'legacy';
+    const folded = trimmed
+      .replace(/[\s-]/g, '')
+      .toUpperCase()
+      .replace(/O/g, '0')
+      .replace(/[IL]/g, '1');
+    return RECOVERY_CODE.test(folded) ? 'current' : null;
+  }
+
+  // Why a new lock password cannot be used, or null. The server counts
+  // Unicode code points (8–256) and has the final say.
+  function newPasswordProblem(password) {
+    const length = [...password].length;
+    if (length < 8) return 'Password must be at least 8 characters.';
+    if (length > 256) return 'Password must be at most 256 characters.';
+    if (recoveryCodeKind(password)) {
+      return 'Choose a password that does not look like a recovery code.';
+    }
+    return null;
+  }
+
+  // -- API -------------------------------------------------------------------
+
+  // POSTs [body] to [path]. Resolves to {ok, data, error}; rejects with a
+  // readable message when the server cannot be reached.
+  async function postJson(path, body) {
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch (_) {
+      throw new Error(NETWORK_ERROR);
+    }
+    let json = null;
+    try { json = await res.json(); } catch (_) {}
+    return {
+      ok: res.ok,
+      data: json?.data ?? null,
+      error: json?.error ?? { code: 'SERVER_ERROR', message: `Request failed (${res.status})` },
+    };
+  }
+
+  // Disables [form]'s submit button while [task] runs, so a slow request
+  // cannot be sent twice (a second send could spend another recovery code).
+  async function withBusyForm(form, task) {
+    // By property, not attribute: the HTML minifier drops type="submit".
+    const button = [...form.elements].find(el => el.type === 'submit');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      return await task();
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function showMessage(elementId, message) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.style.display = message ? 'block' : 'none';
+  }
+
+  // -- Loading ---------------------------------------------------------------
+
+  function showLoadingLicenseId(licenseId) {
+    if (!licenseId) return;
+    document.getElementById('loading-message').textContent = 'Your License ID:';
+    document.getElementById('loading-license-id-value').textContent = licenseId;
+    document.getElementById('loading-license-id').style.display = 'block';
+    document.getElementById('loading-tip').style.display = 'block';
+  }
+
+  async function pollCheckoutComplete(sessionId) {
+    document.getElementById('page-title').textContent = 'Completing Purchase';
+    showLoading('Completing purchase...');
+
+    // Show license_id immediately if available from localStorage
+    const knownLicenseId = localStorage.getItem('cache_license_id');
+    if (knownLicenseId) showLoadingLicenseId(knownLicenseId);
+
+    const maxAttempts = 30;
+    for (let i = 0; i < maxAttempts; i++) {
+      try {
+        const res = await fetch(`${API_BASE}/checkout/complete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session_id: sessionId }),
+        });
+        const json = await res.json();
+        if (json.data?.license_id) {
+          localStorage.setItem('cache_license_id', json.data.license_id);
+          showLoadingLicenseId(json.data.license_id);
+        }
+        if (json.data?.status === 'complete') {
+          isNewPurchase = true;
+          // Clean URL
+          history.replaceState(null, '', `/license/manage/?license_id=${encodeURIComponent(json.data.license_id)}`);
+          loadLicense(json.data.license_id);
+          return;
+        }
+      } catch (_) {}
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    recoverFromFailedPolling();
+  }
+
+  async function recoverFromFailedPolling() {
+    const licenseId = localStorage.getItem('cache_license_id');
+    if (licenseId) {
+      try {
+        const res = await fetch(`${API_BASE}/license?license_id=${encodeURIComponent(licenseId)}`);
+        if (res.ok) {
+          history.replaceState(null, '', `/license/manage/?license_id=${encodeURIComponent(licenseId)}`);
+          loadLicense(licenseId);
+          return;
+        }
+      } catch (_) {}
+      // License not yet available — show error with the license_id
+      showError('');
+      const errEl = document.getElementById('error-state');
+      errEl.textContent = '';
+      errEl.append('Purchase is still processing. Your License ID is: ');
+      const code = document.createElement('code');
+      code.textContent = licenseId;
+      code.style.userSelect = 'all';
+      code.style.cursor = 'text';
+      errEl.append(code);
+      errEl.append(document.createElement('br'));
+      const link = document.createElement('a');
+      link.href = `/license/manage/?license_id=${encodeURIComponent(licenseId)}`;
+      link.textContent = 'Try again';
+      errEl.append(link);
+    } else {
+      showError('Purchase is still processing. Please try again shortly.');
+    }
+  }
+
+  async function loadLicense(licenseId) {
+    showLoading('Loading license...');
+    try {
+      const res = await fetch(`${API_BASE}/license?license_id=${encodeURIComponent(licenseId)}`);
+      if (res.status === 404) {
+        window.location.href = `/license/?license_id=${encodeURIComponent(licenseId)}&error=not_found`;
+        return;
+      }
+      if (!res.ok) {
+        window.location.href = `/license/?license_id=${encodeURIComponent(licenseId)}&error=server`;
+        return;
+      }
+      const json = await res.json();
+      licenseData = json.data;
+      localStorage.setItem('cache_license_id', licenseId);
+      document.querySelectorAll('.license-username').forEach(el => { el.value = licenseId; });
+
+      if (licenseData.locked && !licensePassword && !newPasswordReason) {
+        showPasswordGate();
+      } else {
+        renderDashboard();
+      }
+    } catch (err) {
+      window.location.href = `/license/?license_id=${encodeURIComponent(licenseId)}&error=network`;
+    }
+  }
+
+  function showLoading(msg) {
+    document.getElementById('loading-message').textContent = msg;
+    document.getElementById('loading-state').style.display = 'block';
+    document.getElementById('error-state').style.display = 'none';
+    document.getElementById('password-gate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'none';
+  }
+
+  function showError(msg) {
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('error-state').textContent = msg;
+    document.getElementById('error-state').style.display = 'block';
+  }
+
+  // -- Password gate ---------------------------------------------------------
+
+  function showPasswordGate(errorMessage = '') {
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('password-gate').style.display = 'block';
+    showMessage('password-error', errorMessage);
+    document.getElementById('password-input').focus();
+  }
+
+  // The gate cannot verify a credential (the API has no side-effect-free
+  // check), so it is first tested by the next change. A recovery code is
+  // never kept as the session credential: it works once, so it goes straight
+  // to setting a new password.
+  function submitPassword(e) {
+    e.preventDefault();
+    const input = document.getElementById('password-input');
+    const entered = input.value;
+    input.value = '';
+    showMessage('password-error', '');
+
+    if (recoveryCodeKind(entered)) {
+      licensePassword = null;
+      enteredRecoveryCode = entered.trim();
+      newPasswordReason = 'entered';
+    } else {
+      licensePassword = entered;
+      enteredRecoveryCode = null;
+      newPasswordReason = null;
+    }
+    document.getElementById('password-gate').style.display = 'none';
+    renderDashboard();
+  }
+
+  // Escape hatch for a password that happens to look like a recovery code.
+  function useEnteredCredentialAsPassword() {
+    licensePassword = enteredRecoveryCode;
+    enteredRecoveryCode = null;
+    newPasswordReason = null;
+    renderDashboard();
+  }
+
+  // -- Dashboard -------------------------------------------------------------
+
+  function renderDashboard() {
+    document.getElementById('page-title').textContent = 'Manage License';
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+
+    const d = licenseData;
+
+    // License ID tip
+    const tipEl = document.getElementById('license-tip-dashboard');
+    const returningTip = document.getElementById('license-tip-returning');
+    returningTip.textContent = 'Keep your License ID safe — it\'s the only way to restore your license.';
+    returningTip.style.display = 'block';
+
+    if (isNewPurchase) {
+      tipEl.textContent = 'Thank you for purchasing a Cache license and supporting its ongoing development. Note down your License ID — you\'ll need it to manage your license.';
+      tipEl.classList.add('license-tip-featured');
+      tipEl.style.display = 'block';
+    }
+
+    // Sandbox banner
+    const sandboxBanner = document.getElementById('sandbox-banner');
+    sandboxBanner.style.display = d.sandbox ? 'block' : 'none';
+
+    // Details
+    document.getElementById('detail-id').textContent = d.license_id;
+    document.getElementById('detail-tier').textContent = d.tier.charAt(0).toUpperCase() + d.tier.slice(1);
+    document.getElementById('detail-status').textContent = d.status;
+    document.getElementById('detail-created').textContent = d.created ? new Date(d.created).toLocaleDateString() : '-';
+    document.getElementById('detail-expires').textContent = d.lifetime ? 'Never (lifetime)' : (d.expires ? new Date(d.expires).toLocaleDateString() : '-');
+    document.getElementById('detail-autorenew').textContent = d.lifetime ? '-' : (d.auto_renew ? 'Yes' : 'No');
+
+    // Version coverage (perpetual licenses only)
+    const coversRow = document.getElementById('detail-covers-row');
+    if (d.app_version_max) {
+      document.getElementById('detail-covers').textContent = 'Cache ' + d.app_version_max + '.x';
+      coversRow.style.display = '';
+    } else {
+      coversRow.style.display = 'none';
+    }
+
+    // Repo slots
+    renderRepoSlots();
+
+    // Founder section
+    if (d.tier === 'founder') {
+      document.getElementById('founder-section').style.display = 'block';
+      if (d.founder_display_name) {
+        document.getElementById('founder-display').style.display = 'block';
+        document.getElementById('founder-form-container').style.display = 'none';
+        document.getElementById('founder-name').textContent = d.founder_display_name;
+      } else {
+        document.getElementById('founder-form-container').style.display = 'block';
+      }
+    }
+
+    renderSecurity();
+
+    if (newPasswordReason) {
+      focusChangePassword();
+    } else {
+      document.getElementById('page-title').focus({ preventScroll: true });
+      promptAutoAssign();
+    }
+  }
+
+  // Lock UI: first lock for an unlocked business license; change password for
+  // a locked one — at the top, open and explained while a new password is
+  // required, otherwise at the bottom behind a button.
+  function renderSecurity() {
+    const d = licenseData;
+    const panel = document.getElementById('security-panel');
+    const slot = newPasswordReason ? 'security-slot-top' : 'security-slot-bottom';
+    document.getElementById(slot).appendChild(panel);
+
+    document.getElementById('lock-section').style.display = d.business && !d.locked ? 'block' : 'none';
+
+    const changeSection = document.getElementById('change-password-section');
+    changeSection.style.display = d.locked ? 'block' : 'none';
+    if (!d.locked) return;
+
+    const intro = {
+      entered: 'Recovery codes work once. Set a new password to continue — the code you entered is filled in below and is used up when you save.',
+      consumed: 'Your change was saved using a recovery code, which is now used up and will not work again. Set a new password to keep managing this license: enter your password or another unused recovery code below.',
+    }[newPasswordReason] ?? 'Enter your current password or a recovery code, then choose a new password. All existing recovery codes stop working and you get new ones.';
+    document.getElementById('change-password-intro').textContent = intro;
+    document.getElementById('change-password-escape').style.display = newPasswordReason === 'entered' ? 'block' : 'none';
+
+    const formOpen = Boolean(newPasswordReason) || changeFormOpen;
+    document.getElementById('change-password-form').style.display = formOpen ? 'block' : 'none';
+    document.getElementById('change-password-toggle').style.display = formOpen ? 'none' : 'inline-block';
+    document.getElementById('current-credential').value = enteredRecoveryCode ?? '';
+  }
+
+  function openChangePassword() {
+    changeFormOpen = true;
+    renderSecurity();
+    document.getElementById('current-credential').focus();
+  }
+
+  function focusChangePassword() {
+    const target = enteredRecoveryCode ? 'new-password' : 'current-credential';
+    document.getElementById('change-password-section').scrollIntoView({ block: 'start' });
+    document.getElementById(target).focus({ preventScroll: true });
+  }
+
+  function renderRepoSlots() {
+    const container = document.getElementById('repo-slots');
+    container.replaceChildren();
+    const maxRepos = licenseData.max_repositories;
+    const repos = licenseData.repositories || [];
+
+    for (let i = 0; i < maxRepos; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'repo-slot';
+
+      if (i < repos.length) {
+        const repo = repos[i];
+        const isReassignable = new Date(repo.reassignable_after) <= new Date();
+        slot.classList.add('repo-slot-filled');
+
+        if (queryRepoHash && repo.repo_hash === queryRepoHash) {
+          slot.classList.add('repo-slot-current');
+        }
+
+        const info = document.createElement('div');
+        info.className = 'repo-slot-info';
+
+        const hashEl = document.createElement('code');
+        hashEl.className = 'repo-hash';
+        hashEl.textContent = repo.repo_hash;
+        info.appendChild(hashEl);
+
+        if (repo.note) {
+          const noteEl = document.createElement('span');
+          noteEl.className = 'repo-note';
+          noteEl.textContent = repo.note;
+          info.appendChild(noteEl);
+        }
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'repo-date';
+        dateEl.textContent = isReassignable
+          ? `Assigned ${new Date(repo.assigned_at).toLocaleDateString()}`
+          : `Assigned ${new Date(repo.assigned_at).toLocaleDateString()} · Editable from ${new Date(repo.reassignable_after).toLocaleDateString()}`;
+        info.appendChild(dateEl);
+
+        if (queryRepoHash && repo.repo_hash === queryRepoHash) {
+          const currentLabel = document.createElement('span');
+          currentLabel.className = 'repo-current-label';
+          currentLabel.textContent = 'Current repository';
+          info.appendChild(currentLabel);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'repo-slot-actions';
+
+        const noteBtn = document.createElement('button');
+        noteBtn.className = 'btn btn-small btn-secondary';
+        noteBtn.textContent = repo.note ? 'Edit note' : 'Add note';
+        noteBtn.addEventListener('click', () => editRepoNote(repo.repo_hash, repo.note || ''));
+        actions.appendChild(noteBtn);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.className = `btn btn-small btn-secondary ${isReassignable ? '' : 'btn-disabled'}`;
+        removeBtn.textContent = 'Unassign';
+        if (!isReassignable) {
+          removeBtn.disabled = true;
+          removeBtn.title = `Reassignable from ${new Date(repo.reassignable_after).toLocaleDateString()}`;
+        }
+        removeBtn.addEventListener('click', () => removeRepo(repo.repo_hash));
+        actions.appendChild(removeBtn);
+
+        slot.appendChild(info);
+        slot.appendChild(actions);
+      } else {
+        slot.classList.add('repo-slot-empty');
+        const form = document.createElement('form');
+        form.className = 'repo-add-form';
+        form.addEventListener('submit', (e) => addRepo(e, form));
+
+        const hashInput = document.createElement('input');
+        hashInput.type = 'text';
+        hashInput.name = 'repo_hash';
+        hashInput.placeholder = 'Repository hash (SHA-256)';
+        hashInput.setAttribute('aria-label', 'Repository hash (SHA-256, 64 hex characters)');
+        hashInput.className = 'repo-hash-input';
+        hashInput.autocomplete = 'off';
+        hashInput.spellcheck = false;
+        hashInput.required = true;
+        hashInput.addEventListener('input', () => hashInput.setCustomValidity(''));
+
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text';
+        noteInput.name = 'note';
+        noteInput.placeholder = 'Note (optional)';
+        noteInput.setAttribute('aria-label', 'Note (optional, up to 32 characters)');
+        noteInput.className = 'repo-note-input';
+        noteInput.maxLength = 32;
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'btn btn-small btn-secondary';
+        submitBtn.textContent = 'Add';
+
+        form.appendChild(hashInput);
+        form.appendChild(noteInput);
+        form.appendChild(submitBtn);
+        slot.appendChild(form);
+      }
+      container.appendChild(slot);
+    }
+  }
+
+  async function promptAutoAssign() {
+    if (!queryRepoHash) return;
+    if (licenseData.locked && !licensePassword) return;
+    const repos = licenseData.repositories || [];
+    const alreadyAssigned = repos.some(r => r.repo_hash === queryRepoHash);
+    if (alreadyAssigned) return;
+
+    const shortHash = queryRepoHash.substring(0, 8) + '...';
+    const hasEmptySlot = repos.length < licenseData.max_repositories;
+    if (!hasEmptySlot) {
+      alert(`Your current repository (${shortHash}) is not assigned to this license.\n\nAll ${licenseData.max_repositories} slots are in use. Unassign an existing repository to free up a slot.`);
+      return;
+    }
+    const slotNum = repos.length + 1;
+    if (!confirm(`Do you want to assign repository ${shortHash} to this license?\n\nThis will fill slot ${slotNum} of ${licenseData.max_repositories}.`)) return;
+    try {
+      if (await manageAction({ action: 'add_repo', repo_hash: queryRepoHash })) {
+        await loadLicense(licenseData.license_id);
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // -- Changes ---------------------------------------------------------------
+
+  // Sends a /license/manage action. Resolves to the response data, or null
+  // when it could not be authorised (the page has already moved on to the
+  // gate or the change-password form). Rejects with the server's message.
+  async function manageAction(body) {
+    if (licenseData.locked && !licensePassword) {
+      if (newPasswordReason) {
+        showMessage('change-password-error', 'Set a new password first — recovery codes work once.');
+        focusChangePassword();
+      } else {
+        showPasswordGate();
+      }
+      return null;
+    }
+
+    const payload = { license_id: licenseData.license_id, ...body };
+    if (licensePassword) payload.password = licensePassword;
+
+    const { ok, data, error } = await postJson('/license/manage', payload);
+    if (!ok) {
+      if (error.code === 'INVALID_PASSWORD') {
+        licensePassword = null;
+        showPasswordGate(GATE_INVALID);
+        return null;
+      }
+      throw new Error(error.message || 'Action failed');
+    }
+    // The credential was a recovery code and is now spent: the change went
+    // through, but nothing more can be sent until a new password is set.
+    if (data?.recovery_code_used) {
+      licensePassword = null;
+      enteredRecoveryCode = null;
+      newPasswordReason = 'consumed';
+    }
+    return data ?? {};
+  }
+
+  async function addRepo(e, form) {
+    e.preventDefault();
+    const hashInput = form.querySelector('.repo-hash-input');
+    const hash = hashInput.value.trim().toLowerCase();
+    const note = form.querySelector('.repo-note-input').value.trim();
+    if (!/^[0-9a-f]{64}$/.test(hash)) {
+      hashInput.setCustomValidity('Enter the repository hash Cache shows for this repository: 64 characters, 0–9 and a–f.');
+      hashInput.reportValidity();
+      return;
+    }
+    await withBusyForm(form, async () => {
+      try {
+        const payload = { action: 'add_repo', repo_hash: hash };
+        if (note) payload.note = note;
+        if (await manageAction(payload)) await loadLicense(licenseData.license_id);
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  }
+
+  async function editRepoNote(hash, currentNote) {
+    const shortHash = hash.substring(0, 8) + '...';
+    const action = currentNote ? 'Edit' : 'Add a';
+    const note = prompt(`${action} note for repository ${shortHash}\n\nA short label to help you identify this repository (max 32 characters).`, currentNote || '');
+    if (note === null) return;
+    if (note.trim().length > 32) {
+      alert('Note must be 32 characters or fewer.');
+      return;
+    }
+    try {
+      if (await manageAction({ action: 'set_repo_note', repo_hash: hash, note: note.trim() })) {
+        await loadLicense(licenseData.license_id);
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function removeRepo(hash) {
+    const shortHash = hash.substring(0, 8) + '...';
+    if (!confirm(`Unassign repository ${shortHash} from your license?\n\nThe slot will become available after a 7-day cooldown.`)) return;
+    try {
+      if (await manageAction({ action: 'remove_repo', repo_hash: hash })) {
+        await loadLicense(licenseData.license_id);
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  async function setFounderName(e) {
+    e.preventDefault();
+    const form = e.target;
+    const name = document.getElementById('founder-name-input').value.trim();
+    showMessage('founder-name-error', '');
+
+    if (name.length > 32) {
+      showMessage('founder-name-error', 'Name must be 32 characters or fewer.');
+      return;
+    }
+    if (/[:\/\/]|www\.|\.com|\.io|\.org|\.net|\.co\b|\.app|\.dev/i.test(name)) {
+      showMessage('founder-name-error', 'URLs and domain names are not allowed.');
+      return;
+    }
+
+    if (!confirm(`Set your founder name to "${name}"? This cannot be changed.`)) return;
+    await withBusyForm(form, async () => {
+      try {
+        if (await manageAction({ action: 'set_founder_name', display_name: name })) {
+          await loadLicense(licenseData.license_id);
+        }
+      } catch (err) {
+        showMessage('founder-name-error', err.message);
+      }
+    });
+  }
+
+  // -- Lock ------------------------------------------------------------------
+
+  async function lockLicense(e) {
+    e.preventDefault();
+    const form = e.target;
+    const input = document.getElementById('lock-password');
+    const password = input.value;
+    showMessage('lock-error', '');
+
+    const problem = newPasswordProblem(password);
+    if (problem) {
+      showMessage('lock-error', problem);
+      input.focus();
+      return;
+    }
+
+    await withBusyForm(form, async () => {
+      try {
+        const { ok, data, error } = await postJson('/license/lock', {
+          license_id: licenseData.license_id,
+          password: password,
+        });
+        if (!ok) {
+          if (error.code === 'INVALID_PASSWORD') {
+            // Locked meanwhile (e.g. by a teammate): it now needs that password.
+            licenseData.locked = true;
+            showPasswordGate('This license is already password-protected. Enter its password or a recovery code (codes work once).');
+            return;
+          }
+          throw new Error(error.message || 'Could not set the password');
+        }
+        input.value = '';
+        licensePassword = password;
+        licenseData.locked = true;
+        renderSecurity();
+        showRecoveryCodes(data?.recovery_codes, 'Save these recovery codes now. They will not be shown again.');
+      } catch (err) {
+        showMessage('lock-error', err.message);
+      }
+    });
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    const form = e.target;
+    const currentInput = document.getElementById('current-credential');
+    const newInput = document.getElementById('new-password');
+    const current = currentInput.value;
+    const password = newInput.value;
+    showMessage('change-password-error', '');
+
+    const problem = newPasswordProblem(password);
+    if (problem) {
+      showMessage('change-password-error', problem);
+      newInput.focus();
+      return;
+    }
+
+    await withBusyForm(form, async () => {
+      try {
+        const { ok, data, error } = await postJson('/license/lock', {
+          license_id: licenseData.license_id,
+          password: password,
+          current_password: current,
+        });
+        if (!ok) {
+          // INVALID_PASSWORD (wrong or spent current credential) and
+          // PASSWORD_POLICY both carry a message meant for the user.
+          showMessage('change-password-error', error.message || 'Could not change the password');
+          (error.code === 'PASSWORD_POLICY' ? newInput : currentInput).focus();
+          return;
+        }
+        const wasRequired = Boolean(newPasswordReason);
+        currentInput.value = '';
+        newInput.value = '';
+        licensePassword = password;
+        enteredRecoveryCode = null;
+        newPasswordReason = null;
+        changeFormOpen = false;
+        renderSecurity();
+        showRecoveryCodes(data?.recovery_codes, 'Your password has been changed. Your previous recovery codes no longer work — save these new ones now. They will not be shown again.');
+        if (wasRequired) promptAutoAssign();
+      } catch (err) {
+        showMessage('change-password-error', err.message);
+      }
+    });
+  }
+
+  function showRecoveryCodes(codes, intro) {
+    const codesEl = document.getElementById('recovery-codes');
+    codesEl.replaceChildren();
+    if (!Array.isArray(codes) || codes.length === 0) {
+      document.getElementById('recovery-intro').textContent = 'Your password is set, but the server sent no recovery codes. Change your password again to get a new set.';
+    } else {
+      document.getElementById('recovery-intro').textContent = intro;
+      for (const code of codes) {
+        const el = document.createElement('code');
+        el.className = 'recovery-code';
+        el.textContent = String(code);
+        codesEl.appendChild(el);
+      }
+    }
+    document.getElementById('recovery-section').style.display = 'block';
+    const title = document.getElementById('recovery-title');
+    title.scrollIntoView({ block: 'start' });
+    title.focus({ preventScroll: true });
+  }
+
+  // -- Files and clipboard ---------------------------------------------------
+
+  function downloadToml() {
+    if (!licenseData?.signed_toml) {
+      alert('License file not available');
+      return;
+    }
+    const blob = new Blob([licenseData.signed_toml], { type: 'application/toml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cache_license.toml';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function copyToml() {
+    if (!licenseData?.signed_toml) {
+      alert('License file not available');
+      return;
+    }
+    navigator.clipboard.writeText(licenseData.signed_toml);
+  }
+
+  function copyText(elementId) {
+    const text = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(text);
+  }
+
+  function copyRecoveryCodes() {
+    const codes = Array.from(document.querySelectorAll('.recovery-code'))
+      .map(el => el.textContent)
+      .join('\n');
+    navigator.clipboard.writeText(codes);
+  }</script></main><footer class=footer><div class=footer-container><p class=footer-text>© 2026 Rocketware<nav class=footer-links><a class=footer-link href=/docs/>Docs</a><a class=footer-link href=/releases/>Changelog</a><a class=footer-link href=/license/>License</a><a class=footer-link href=/docs/privacy-policy/>Privacy</a><a class=footer-link href=https://github.com/rocketware/cache rel=noopener target=_blank>GitHub</a></nav></div></footer><script>function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }</script>
