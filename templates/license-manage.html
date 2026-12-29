@@ -82,6 +82,15 @@
           <span class="detail-label">Auto-renew</span>
           <span class="detail-value" id="detail-autorenew"></span>
         </div>
+        <div class="detail-row" id="detail-billing-row" style="display: none; gap: 1rem;">
+          <div>
+            <span class="detail-label">Billing</span>
+            <p id="detail-billing-hint" class="license-form-hint"></p>
+          </div>
+          <span class="detail-value" style="white-space: nowrap;">
+            <a id="detail-billing-link" target="_blank" rel="noopener">Manage billing</a>
+          </span>
+        </div>
         <div class="detail-row" id="detail-covers-row">
           <span class="detail-label">Covers</span>
           <span class="detail-value" id="detail-covers"></span>
@@ -190,6 +199,8 @@
 
 <script>
   const API_BASE = '{{ data.domains.license_server | safe }}';
+  const STRIPE_PORTAL_URL = {{ config.extra.stripe_portal_url | default(value="") | json_encode() | safe }};
+  const STRIPE_PORTAL_SANDBOX_URL = {{ config.extra.stripe_portal_sandbox_url | default(value="") | json_encode() | safe }};
   const NETWORK_ERROR = 'Could not reach the license server. Check your connection and try again.';
   const GATE_INVALID = 'Incorrect password or recovery code (codes work once). Enter your password or an unused recovery code.';
 
@@ -218,7 +229,7 @@
     queryRepoHash = params.get('repo_hash');
 
     if (sessionId) {
-      pollCheckoutComplete(sessionId);
+      pollCheckoutComplete(sessionId, params.get('from') !== 'app');
     } else if (licenseId) {
       loadLicense(licenseId);
     } else {
@@ -317,13 +328,15 @@
     document.getElementById('loading-tip').style.display = 'block';
   }
 
-  async function pollCheckoutComplete(sessionId) {
+  // The purchase page saves the new license ID before Stripe opens, so it can
+  // be shown at once (trustSavedId). A checkout started in the app saved
+  // nothing in this browser: its saved ID, if any, is another license.
+  async function pollCheckoutComplete(sessionId, trustSavedId) {
     document.getElementById('page-title').textContent = 'Completing Purchase';
     showLoading('Completing purchase...');
 
-    // Show license_id immediately if available from localStorage
-    const knownLicenseId = localStorage.getItem('cache_license_id');
-    if (knownLicenseId) showLoadingLicenseId(knownLicenseId);
+    let checkoutLicenseId = trustSavedId ? localStorage.getItem('cache_license_id') : null;
+    if (checkoutLicenseId) showLoadingLicenseId(checkoutLicenseId);
 
     const maxAttempts = 30;
     for (let i = 0; i < maxAttempts; i++) {
@@ -335,8 +348,9 @@
         });
         const json = await res.json();
         if (json.data?.license_id) {
-          localStorage.setItem('cache_license_id', json.data.license_id);
-          showLoadingLicenseId(json.data.license_id);
+          checkoutLicenseId = json.data.license_id;
+          localStorage.setItem('cache_license_id', checkoutLicenseId);
+          showLoadingLicenseId(checkoutLicenseId);
         }
         if (json.data?.status === 'complete') {
           isNewPurchase = true;
@@ -348,11 +362,11 @@
       } catch (_) {}
       await new Promise(r => setTimeout(r, 2000));
     }
-    recoverFromFailedPolling();
+    recoverFromFailedPolling(checkoutLicenseId);
   }
 
-  async function recoverFromFailedPolling() {
-    const licenseId = localStorage.getItem('cache_license_id');
+  // [licenseId] is the checkout's own license, or null when it is not known.
+  async function recoverFromFailedPolling(licenseId) {
     if (licenseId) {
       try {
         const res = await fetch(`${API_BASE}/license?license_id=${encodeURIComponent(licenseId)}`);
@@ -498,6 +512,8 @@
     document.getElementById('detail-expires').textContent = d.lifetime ? 'Never (lifetime)' : (d.expires ? new Date(d.expires).toLocaleDateString() : '-');
     document.getElementById('detail-autorenew').textContent = d.lifetime ? '-' : (d.auto_renew ? 'Yes' : 'No');
 
+    renderBilling();
+
     // Version coverage (perpetual licenses only)
     const coversRow = document.getElementById('detail-covers-row');
     if (d.app_version_max) {
@@ -530,6 +546,34 @@
       document.getElementById('page-title').focus({ preventScroll: true });
       promptAutoAssign();
     }
+  }
+
+  // Where to cancel or change a subscription. Hidden for lifetime licenses and
+  // when the server names no known provider.
+  function renderBilling() {
+    const d = licenseData;
+    const portalUrl = d.sandbox ? STRIPE_PORTAL_SANDBOX_URL : STRIPE_PORTAL_URL;
+    let hint = '';
+    if (!d.lifetime) {
+      switch (d.provider) {
+        case 'stripe':
+          if (portalUrl) hint = 'Cancel, pause or update your payment method. Sign in with the email you used at checkout.';
+          break;
+        case 'app_store':
+          hint = 'Your subscription is managed in your App Store subscription settings.';
+          break;
+        case 'google_play':
+          hint = 'Your subscription is managed in your Google Play subscription settings.';
+          break;
+      }
+    }
+    document.getElementById('detail-billing-hint').textContent = hint;
+    document.getElementById('detail-billing-row').style.display = hint ? '' : 'none';
+
+    const link = document.getElementById('detail-billing-link');
+    const showLink = Boolean(hint) && d.provider === 'stripe';
+    link.style.display = showLink ? '' : 'none';
+    if (showLink) link.href = portalUrl;
   }
 
   // Lock UI: first lock for an unlocked business license; change password for

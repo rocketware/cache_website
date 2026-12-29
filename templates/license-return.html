@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Return to Cache - {{ config.title }}{% endblock %}
+{% block description %}Return to Cache to finish your purchase{% endblock %}
+
+{% block content %}
+<section class="license-section">
+  <div class="license-container">
+    <h1 id="return-title" class="license-title">Payment received</h1>
+    <p id="return-message" class="license-subtitle">Return to Cache: your license installs by itself. You can close this tab.</p>
+    <p id="return-manage" class="license-cta" style="display: none;">Not using the app? <a id="return-manage-link" href="/license/manage/">Manage this license</a></p>
+  </div>
+</section>
+
+<script>
+  // Where Stripe sends the browser after an in-app checkout. The app finishes
+  // the purchase itself, so this page only reports the outcome: it must not
+  // use the license ID this browser saved, which may be another license.
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('cancelled') === 'true') {
+      document.getElementById('return-title').textContent = 'Checkout cancelled';
+      document.getElementById('return-message').textContent = 'Return to Cache to choose a plan. Nothing was charged.';
+      return;
+    }
+
+    const sessionId = params.get('session_id');
+    if (sessionId) {
+      // `from=app` tells the manage page this browser's saved ID is not this purchase.
+      document.getElementById('return-manage-link').href = '/license/manage/?from=app&session_id=' + encodeURIComponent(sessionId);
+      document.getElementById('return-manage').style.display = 'block';
+    }
+  })();
+</script>
+{% endblock %}

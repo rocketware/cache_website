@@ -24,6 +24,10 @@ author = "Rocketware"
 # Social/links
 github_url = "https://github.com/rocketware/cache"
 
+# Stripe customer portal sign-in pages (public links). Empty hides the link.
+stripe_portal_url = "https://billing.stripe.com/p/login/9B6fZhdG08S733O3zk6Na00"
+stripe_portal_sandbox_url = "https://billing.stripe.com/p/login/test_cNi9ATby48xA6JI7ct7IY00"
+
 # SVG icons for sprite system
 icons = ["light", "asleep"]
 icon_path = "static/icons/"

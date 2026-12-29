@@ -33,6 +33,9 @@
     </div>
 
     <p class="license-cta">Need a license? <a href="/license/purchase/">View plans and purchase</a>.</p>
+    {% if config.extra.stripe_portal_url %}
+    <p class="license-cta">Subscribed through Stripe? <a href="{{ config.extra.stripe_portal_url }}" target="_blank" rel="noopener">Cancel or update billing</a>.</p>
+    {% endif %}
   </div>
 </section>
 
