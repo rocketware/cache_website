@@ -30,6 +30,13 @@
         <hr>
 
         <h2>Download</h2>
+        {# A release whose builds were withdrawn keeps its notes and has no artifacts #}
+        {% if all_arts | length == 0 %}
+        <p class="release-store-note">
+            v{{ version }} is no longer available to download.
+            <a href="/download/">Get the latest version (v{{ downloads.latest_version }})</a>.
+        </p>
+        {% else %}
         <p class="release-verify-note">
             Every build is signed and checksummed. Verify your download before installing &mdash;
             <a href="/docs/build-verification/">how to verify</a> &middot;
@@ -89,6 +96,7 @@
         </div>
         {% endif %}
         {% endfor %}
+        {% endif %}
 
         <p class="release-footer-links">
             <a href="{{ page.extra.github_release }}">GitHub release</a>
